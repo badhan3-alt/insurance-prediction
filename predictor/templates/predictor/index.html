@@ -29,37 +29,31 @@
                 <div class="panel-tag">ML-Powered</div>
 
                 <h2>Estimate Your Insurance Cost</h2>
-                <p>Our machine learning model analyzes your health profile to provide an accurate annual premium estimate.</p>
+                <p>Compare machine learning models and estimate your annual insurance cost from your health profile.</p>
 
-                <ul class="info-list">
-                    <li>
-                        <span class="check"></span>
-                        Trained on real-world medical cost data
-                    </li>
-                    <li>
-                        <span class="check"></span>
-                        Considers age, BMI, smoking status & region
-                    </li>
-                    <li>
-                        <span class="check"></span>
-                        Instant prediction in under a second
-                    </li>
-                    <li>
-                        <span class="check"></span>
-                        Results based on US insurance benchmarks
-                    </li>
-                </ul>
 
                 <div class="panel-divider"></div>
 
                 <div class="model-stat">
-                    <span>Model Algorithm</span>
-                    <strong>Linear Regression</strong>
+                    <span>Available Models</span>
+                    <strong>{{ model_evaluation.models|length }}</strong>
                 </div>
                 <div class="model-stat" style="margin-top:8px;">
                     <span>Training Samples</span>
-                    <strong>1,338</strong>
+                    <strong>{{ model_evaluation.training_samples|default:"Unavailable" }}</strong>
                 </div>
+                {% if model_evaluation %}
+                <div class="model-stat" style="margin-top:8px;">
+                    <span>Test Samples</span>
+                    <strong>{{ model_evaluation.test_samples }}</strong>
+                </div>
+                <div class="model-default">
+                    <span>Default Model</span>
+                    {% for item in model_evaluation.models %}
+                    {% if item.name == model_evaluation.default_model %}<strong>{{ item.name }}</strong>{% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
 
             </div>
         </div>
@@ -149,8 +143,21 @@
                     </div>
                 </div>
 
+                <div class="section-label" style="margin-top:8px;">Prediction Model</div>
+                <div class="field-group">
+                    <label class="form-label" for="model">Model Algorithm</label>
+                    <select class="form-select" id="model" required aria-describedby="modelHelp" {% if not model_evaluation %}disabled{% endif %}>
+                        {% for item in model_evaluation.models %}
+                        <option value="{{ item.name }}" {% if item.name == model_evaluation.default_model %}selected{% endif %}>{{ item.name }}{% if item.name == model_evaluation.default_model %} (default){% endif %}</option>
+                        {% empty %}
+                        <option value="">Models unavailable</option>
+                        {% endfor %}
+                    </select>
+                    <p class="field-help" id="modelHelp">Choose a model or keep the original Linear Regression default.</p>
+                </div>
+
                 <!-- Submit -->
-                <button type="submit" class="btn-submit" id="predictButton">
+                <button type="submit" class="btn-submit" id="predictButton" {% if not model_evaluation %}disabled{% endif %}>
                     Calculate Insurance Cost
                 </button>
 
@@ -158,7 +165,7 @@
 
 
             <!-- Loading -->
-            <div id="loading" class="d-none">
+            <div id="loading" class="d-none" role="status" aria-live="polite">
                 <div class="loading-dot"></div>
                 <div class="loading-dot"></div>
                 <div class="loading-dot"></div>
@@ -167,26 +174,28 @@
 
 
             <!-- Result -->
-            <div id="result" class="result-box d-none">
+            <div id="result" class="result-box d-none" role="status" aria-live="polite">
                 <div class="result-label">Estimated Annual Premium</div>
-                <div class="result-value" id="predictionValue">$0.00</div>
+                <div class="result-value" id="predictionValue">৳0.00</div>
+                <div class="result-model" id="predictionModel"></div>
                 <div class="result-note">Estimate based on your health profile. Actual costs may vary by insurer.</div>
             </div>
 
 
             <!-- Error -->
-            <div id="error" class="error-box d-none"></div>
+            <div id="error" class="error-box {% if not model_error %}d-none{% endif %}" role="alert">{{ model_error }}</div>
 
         </div>
         <!-- /panel-right -->
 
     </div>
+
 </div>
 
 
 <!-- ===== Footer ===== -->
 <footer>
-    InsureIQ &mdash; Medical Cost Prediction System &nbsp;|&nbsp; Powered by Linear Regression ML
+    InsureIQ &mdash; Medical Cost Prediction System &nbsp;|&nbsp; Compare Regression Models
 </footer>
 
 
@@ -198,15 +207,26 @@ const errorPanel      = document.getElementById("error");
 const loading         = document.getElementById("loading");
 const predictionValue = document.getElementById("predictionValue");
 const predictButton   = document.getElementById("predictButton");
+const modelSelect     = document.getElementById("model");
+const predictionModel = document.getElementById("predictionModel");
+
+form.addEventListener("input", function () {
+    resultPanel.classList.add("d-none");
+});
+modelSelect.addEventListener("change", function () {
+    resultPanel.classList.add("d-none");
+});
 
 form.addEventListener("submit", async function (event) {
     event.preventDefault();
+    if (!form.reportValidity() || modelSelect.disabled) return;
 
     // Reset
     resultPanel.classList.add("d-none");
     errorPanel.classList.add("d-none");
     loading.classList.remove("d-none");
     predictButton.disabled = true;
+    form.setAttribute("aria-busy", "true");
 
     const data = {
         age:      parseInt(document.getElementById("age").value),
@@ -215,7 +235,10 @@ form.addEventListener("submit", async function (event) {
         children: parseInt(document.getElementById("children").value),
         smoker:   document.getElementById("smoker").value,
         region:   document.getElementById("region").value,
+        model:    modelSelect.value,
     };
+    const fields = form.querySelectorAll("input, select");
+    fields.forEach(field => { field.disabled = true; });
 
     try {
         const response = await fetch("/api/predict/", {
@@ -226,21 +249,29 @@ form.addEventListener("submit", async function (event) {
 
         const responseData = await response.json();
 
-        if (!response.ok) throw new Error(JSON.stringify(responseData));
+        if (!response.ok) {
+            const message = responseData.detail || responseData.error || Object.entries(responseData)
+                .map(([field, messages]) => `${field}: ${Array.isArray(messages) ? messages.join(" ") : messages}`)
+                .join(" ");
+            throw new Error(message || "Please check your inputs and try again.");
+        }
 
-        predictionValue.textContent = "$" + Number(responseData.predicted_charge)
+        predictionValue.textContent = "৳" + Number(responseData.predicted_charge)
             .toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+        predictionModel.textContent = "Predicted with " + responseData.model_name;
         resultPanel.classList.remove("d-none");
 
     } catch (err) {
-        errorPanel.textContent = "Something went wrong. Please check your inputs and try again.";
+        errorPanel.textContent = err.message || "Unable to get a prediction. Please try again.";
         errorPanel.classList.remove("d-none");
         console.error(err);
 
     } finally {
         loading.classList.add("d-none");
         predictButton.disabled = false;
+        fields.forEach(field => { field.disabled = false; });
+        form.removeAttribute("aria-busy");
     }
 });
 </script>

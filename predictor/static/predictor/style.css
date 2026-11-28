@@ -2,6 +2,7 @@
    Utility
    ============================================ */
 .d-none { display: none !important; }
+[hidden] { display: none !important; }
 
 /* ============================================
    Base
@@ -84,8 +85,10 @@ body {
 .page {
     flex: 1;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 28px;
     padding: 48px 16px;
 }
 
@@ -185,46 +188,6 @@ body {
     margin: 0 0 32px;
 }
 
-.info-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-
-.info-list li {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 0.8rem;
-    color: rgba(255,255,255,0.85);
-    line-height: 1.4;
-}
-
-.info-list li .check {
-    width: 18px;
-    height: 18px;
-    background: rgba(255,255,255,0.15);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    margin-top: 1px;
-}
-
-.info-list li .check::after {
-    content: '';
-    width: 8px;
-    height: 5px;
-    border-left: 2px solid #fff;
-    border-bottom: 2px solid #fff;
-    transform: rotate(-45deg) translateY(-1px);
-    display: block;
-}
-
 .panel-divider {
     height: 1px;
     background: rgba(255,255,255,0.12);
@@ -235,6 +198,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
     font-size: 0.78rem;
     color: rgba(255,255,255,0.7);
 }
@@ -242,6 +206,22 @@ body {
 .model-stat strong {
     color: #fff;
     font-weight: 700;
+}
+
+.model-default {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255,255,255,0.18);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: rgba(255,255,255,0.75);
+}
+
+.model-default strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.92rem;
+    color: #fff;
 }
 
 /* Right form panel */
@@ -291,6 +271,13 @@ body {
 
 .field-group {
     margin-bottom: 16px;
+}
+
+.field-help {
+    margin: 7px 0 0;
+    font-size: 0.73rem;
+    line-height: 1.5;
+    color: #64748b;
 }
 
 .form-label {
@@ -443,6 +430,13 @@ body {
     color: #4ade80;
     color: #16a34a;
     opacity: 0.8;
+}
+
+.result-model {
+    margin: 10px 0 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #166534;
 }
 
 /* ============================================
