@@ -1,5 +1,3 @@
-"""Train and save the models used by the insurance prediction website."""
-
 import json
 from pathlib import Path
 

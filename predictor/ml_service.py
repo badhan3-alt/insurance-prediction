@@ -1,5 +1,3 @@
-"""Load a saved model and predict insurance charges."""
-
 import json
 
 import joblib
@@ -20,11 +18,10 @@ TRAINING_MESSAGE = (
 
 
 class ModelArtifactsUnavailable(Exception):
-    """Training artifacts are missing, unreadable, or inconsistent."""
+    pass
 
 
 def get_model_evaluation():
-    """Return the test results saved by the notebook."""
     try:
         evaluation_file = settings.BASE_DIR / "ml" / "model_metrics.json"
         return json.loads(evaluation_file.read_text(encoding="utf-8"))
@@ -33,7 +30,6 @@ def get_model_evaluation():
 
 
 def predict_charge(health_profile):
-    """Predict with the selected model, using Linear Regression by default."""
     model_name = health_profile.get("model", "Linear Regression")
     model_file = MODEL_FILES[model_name]
     model_directory = settings.BASE_DIR / "ml"

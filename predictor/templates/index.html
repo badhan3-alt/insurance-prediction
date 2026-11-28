@@ -18,11 +18,9 @@
 
 
 
-<!-- ===== Page ===== -->
 <div class="page">
     <div class="panel-card">
 
-        <!-- Left: Info Panel -->
         <div class="panel-left">
             <div class="panel-left-content">
 
@@ -58,7 +56,6 @@
             </div>
         </div>
 
-        <!-- Right: Form Panel -->
         <div class="panel-right">
 
             <div class="form-title">Personal Health Profile</div>
@@ -66,7 +63,6 @@
 
             <form id="predictionForm" novalidate>
 
-                <!-- Section: Demographics -->
                 <div class="section-label">Demographics</div>
 
                 <div class="field-row">
@@ -118,7 +114,6 @@
                     </div>
                 </div>
 
-                <!-- Section: Lifestyle & Location -->
                 <div class="section-label" style="margin-top:8px;">Lifestyle & Location</div>
 
                 <div class="field-row">
@@ -156,7 +151,6 @@
                     <p class="field-help" id="modelHelp">Choose a model or keep the original Linear Regression default.</p>
                 </div>
 
-                <!-- Submit -->
                 <button type="submit" class="btn-submit" id="predictButton" {% if not model_evaluation %}disabled{% endif %}>
                     Calculate Insurance Cost
                 </button>
@@ -164,7 +158,6 @@
             </form>
 
 
-            <!-- Loading -->
             <div id="loading" class="d-none" role="status" aria-live="polite">
                 <div class="loading-dot"></div>
                 <div class="loading-dot"></div>
@@ -173,7 +166,6 @@
             </div>
 
 
-            <!-- Result -->
             <div id="result" class="result-box d-none" role="status" aria-live="polite">
                 <div class="result-label">Estimated Annual Premium</div>
                 <div class="result-value" id="predictionValue">৳0.00</div>
@@ -182,24 +174,20 @@
             </div>
 
 
-            <!-- Error -->
             <div id="error" class="error-box {% if not model_error %}d-none{% endif %}" role="alert">{{ model_error }}</div>
 
         </div>
-        <!-- /panel-right -->
 
     </div>
 
 </div>
 
 
-<!-- ===== Footer ===== -->
 <footer>
     InsureIQ &mdash; Medical Cost Prediction System &nbsp;|&nbsp; Compare Regression Models
 </footer>
 
 
-<!-- ===== JavaScript ===== -->
 <script>
 const form            = document.getElementById("predictionForm");
 const resultPanel     = document.getElementById("result");
@@ -221,7 +209,6 @@ form.addEventListener("submit", async function (event) {
     event.preventDefault();
     if (!form.reportValidity() || modelSelect.disabled) return;
 
-    // Reset
     resultPanel.classList.add("d-none");
     errorPanel.classList.add("d-none");
     loading.classList.remove("d-none");
